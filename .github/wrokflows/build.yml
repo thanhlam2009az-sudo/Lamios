@@ -1,0 +1,65 @@
+name: Build LAMIOS unsigned IPA
+
+on:
+
+  workflow_dispatch:
+
+  push:
+
+    branches:
+
+      - main
+
+jobs:
+
+  build:
+
+    runs-on: macos-latest
+
+    steps:
+
+      - name: Checkout source
+
+        uses: actions/checkout@v4
+
+      - name: Build LAMIOS
+
+        run: |
+
+          xcodebuild \
+
+            -project LAMIOS.xcodeproj \
+
+            -scheme LAMIOS \
+
+            -sdk iphoneos \
+
+            -configuration Release \
+
+            -derivedDataPath build \
+
+            CODE_SIGNING_ALLOWED=NO \
+
+            build
+
+      - name: Package IPA
+
+        run: |
+
+          mkdir -p Payload
+
+          cp -R build/Build/Products/Release-iphoneos/LAMIOS.app Payload/
+
+          /usr/bin/zip -r LAMIOS-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: LAMIOS-unsigned-IPA
+
+          path: LAMIOS-unsigned.ipa
+
+          if-no-files-found: error
